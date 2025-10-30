@@ -966,14 +966,13 @@ class StagedScript:
         Returns:
             The report, formatted as a table.
         """
-        table = Table(show_footer=True)
-        table.add_column(header="Stage", footer="Total")
-        table.add_column(
-            header="Duration",
-            footer=str(datetime.now(tz=timezone.utc) - self.start_time),
-        )
-        for _ in self.durations:
-            table.add_row(_.stage, str(_.duration))
+        table = Table()
+        table.add_column("Stage", style="cyan")
+        table.add_column("Duration", style="magenta")
+    
+        for stage_duration in self.durations:
+            table.add_row(stage_duration.stage, str(stage_duration.duration))
+    
         return table
 
     @staticmethod
