@@ -545,9 +545,10 @@ class StagedScript:
             retry_state:  Information regarding the retry operation in
                 progress.
         """
+        attempt_number = retry_state.attempt_number
         self.console.log(
-            f"[bold yellow]Preparing to retry the '{self.current_stage}' "
-            f"stage...[/]\n{retry_state}"
+            f"Retrying the {self.current_stage!r} stage.  "
+            f"Attempt {attempt_number}."
         )
 
     def _handle_stage_retry_error(self, retry: Retrying) -> None:
