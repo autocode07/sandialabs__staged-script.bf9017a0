@@ -856,11 +856,11 @@ class StagedScript:
                 or self._next_arg_is_flag(args)
                 or len(args) == 1
             ):
-                lines.append(args.pop(0))
-            else:
                 lines.append(
                     f"{args.pop(0)} {quote_arg_if_necessary(args.pop(0))}"
                 )
+            else:
+                lines.append(args.pop(0))
         return (" \\\n" + " " * indent).join(lines)
 
     #
