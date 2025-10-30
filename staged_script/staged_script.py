@@ -329,7 +329,7 @@ class StagedScript:
                 stop_after_max_attempts = stop_after_attempt(attempts + 1)
                 retry = Retrying(
                     retry=retry_if_exception_type(RetryStage),
-                    stop=(stop_after_timeout | stop_after_max_attempts),
+                    stop=(stop_after_max_attempts | stop_after_timeout),
                     wait=wait_fixed(delay),
                     before_sleep=get_phase_method(
                         self, "_prepare_to_retry_stage"
