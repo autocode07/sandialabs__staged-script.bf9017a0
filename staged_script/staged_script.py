@@ -827,7 +827,7 @@ class StagedScript:
             self.console.log(f"Executing:  {command}")
         return subprocess.run(command, check=False, **kwargs)  # noqa: S603
 
-    def pretty_print_command(self, command: str, indent: int = 4) -> str:
+    def pretty_print_command(self, command: str, indent: int=4) -> str:
         """
         Pretty-print a command.
 
@@ -848,20 +848,37 @@ class StagedScript:
         Returns:
             The reformatted command.
         """
+        # Split the command into arguments, preserving quoted strings
         args = shlex.split(command)
-        lines = [args.pop(0)]
-        while args:
-            if (
-                not self._current_arg_is_long_flag(args)
-                or self._next_arg_is_flag(args)
-                or len(args) == 1
-            ):
-                lines.append(args.pop(0))
+    
+        # If no arguments, return the command as-is
+        if not args:
+            return command
+    
+        # Start with the first argument (usually the command itself)
+        formatted_args = [args[0]]
+    
+        # Process remaining arguments
+        i = 1
+        while i < len(args):
+            # Long-style flag with or without argument
+            if args[i].startswith('--'):
+                # If it's a long flag with an argument that's not another flag
+                if i + 1 < len(args) and not args[i+1].startswith('-'):
+                    formatted_args.append(' ' * indent + args[i])
+                    formatted_args.append(' ' * indent + args[i+1])
+                    i += 2
+                # Long flag without argument
+                else:
+                    formatted_args.append(' ' * indent + args[i])
+                    i += 1
+            # Short flags or other arguments
             else:
-                lines.append(
-                    f"{args.pop(0)} {quote_arg_if_necessary(args.pop(0))}"
-                )
-        return (" \\\n" + " " * indent).join(lines)
+                formatted_args.append(' ' * indent + args[i])
+                i += 1
+    
+        # Join the formatted arguments
+        return '\n'.join(formatted_args)
 
     #
     # Script execution summary.
