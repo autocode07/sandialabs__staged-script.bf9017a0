@@ -441,43 +441,6 @@ class StagedScript:
         """
         self.console.log("Skipping this stage.")
 
-    def _end_stage(self) -> None:
-        """
-        Execute a series of commands at the end of every stage.
-
-        If subclass developers wish to extend the **End-Stage Actions**,
-        they can do so with the following:
-
-        .. code-block:: python
-
-            def _end_stage(self) -> None:
-                super()._end_stage()
-                # Insert more actions here.
-
-        Alternatively you can override the default behavior entirely by
-        omitting the ``super()`` line above.
-
-        In addition, you may wish to customize the **End-Stage Actions**
-        for a particular stage, in which case you define an
-        ``_end_stage_STAGE_NAME`` method, where ``STAGE_NAME`` should
-        be replaced with the name of the stage (the first argument to
-        the :func:`stage` decorator), e.g.:
-
-        .. code-block:: python
-
-            # Particular to the 'test' stage.
-            def _end_stage_test(self) -> None:
-                self._end_stage()  # Optional
-                # Insert more actions here.
-        """
-        stage_duration = datetime.now(tz=timezone.utc) - self.stage_start_time
-        self.durations.append(
-            StageDuration(self.current_stage, stage_duration)
-        )
-        self.console.log(
-            f"`{self.current_stage}` stage duration:  {stage_duration!s}"
-        )
-
     def _run_post_stage_actions(self) -> None:
         """
         Run a series of commands after a stage wraps up.
@@ -862,63 +825,6 @@ class StagedScript:
                     f"{args.pop(0)} {quote_arg_if_necessary(args.pop(0))}"
                 )
         return (" \\\n" + " " * indent).join(lines)
-
-    #
-    # Script execution summary.
-    #
-
-    def print_script_execution_summary(
-        self, extra_sections: Optional[Dict[str, str]] = None
-    ) -> None:
-        """
-        Print a summary of everything that was done by the script.
-
-        Args:
-            extra_sections:  Any sections to add to the summary in
-                addition to what's automatically supplied by this base
-                class.  The keys are section headings, and values are
-                the associated details.  If you provide section headings
-                identical to any supplied by this base class, the
-                corresponding details will override that which is
-                provided by default.
-
-        Note:  If you wish to override this in a subclass for the sake
-        of providing additional sections every time it's called, you can
-        do something like the following:
-
-        .. code-block:: python
-
-            def print_script_execution_summary(
-                self,
-                extra_sections: Optional[Dict[str, str]] = None
-            ) -> None:
-                extras = {"Additional section": "With some details."}
-                if extra_sections is not None:
-                    extras.update(extra_sections)
-                super().print_script_execution_summary(
-                    extra_sections=extras
-                )
-        """
-        unparser = ReverseArgumentParser(self.parser, self.args)
-        sections = {
-            "Ran the following": unparser.get_pretty_command_line_invocation(),
-            "Commands executed": "\n".join(self.commands_executed),
-            "Timing results": self._get_timing_report(),
-            "Script result": (
-                "[bold green]Success"
-                if self.script_success
-                else "[bold red]Failure"
-            ),
-        }
-        if extra_sections is not None:
-            sections.update(extra_sections)
-        items = [""]
-        for section, details in sections.items():
-            items.extend([f"➤ {section}:", Padding(details, (1, 0, 1, 4))])
-        title = f"{self.script_name} Script Execution Summary"
-        self.console.rule(title)
-        self.console.log(Group(*items))
-        self.console.rule(f"End {title}")
 
     #
     # Additional methods to be used or overridden in subclasses.
