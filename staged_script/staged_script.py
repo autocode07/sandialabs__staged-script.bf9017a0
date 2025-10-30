@@ -305,11 +305,7 @@ class StagedScript:
                 if self.current_stage not in self.stages_to_run:
                     get_phase_method(self, "_skip_stage")()
                 else:
-                    try:
-                        func(self, *args, **kwargs)
-                    except Exception:
-                        get_phase_method(self, "_end_stage")()
-                        raise
+                    pass
                 get_phase_method(self, "_end_stage")()
 
             @functools.wraps(func)
